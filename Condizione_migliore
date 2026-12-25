@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎡 Spaziometria L0 → L5 · Dashboard Completa</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #15151f;
+    --panel2: #1e1e2e;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #8a8aa0;
+    --accent: #6c6cff;
+    --red: #e04040;
+    --yellow: #f0c040;
+    --green: #40c070;
+    --blue: #4090ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(90deg, #1a1a3a, #2a1a3a);
+    padding: 20px 24px;
+    border-bottom: 2px solid var(--accent);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #fff;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .legend {
+    padding: 12px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .legend span { margin-right: 16px; }
+  .idbox {
+    background: var(--panel2);
+    padding: 14px 24px;
+    border-left: 4px solid var(--green);
+    margin: 18px 24px;
+    border-radius: 4px;
+  }
+  .idbox strong { color: var(--green); }
+  .path {
+    background: var(--yellow);
+    color: #000;
+    padding: 12px 24px;
+    margin: 18px 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav.tabs a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  nav.tabs a:hover { background: var(--accent); color: #fff; }
+  nav.tabs a.active { background: var(--accent); color: #fff; }
+  .section {
+    margin: 22px 24px;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .section h2 {
+    margin-top: 0;
+    color: var(--accent);
+    font-size: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .section h3 {
+    color: var(--yellow);
+    font-size: 16px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+  }
+  form.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  form.grid label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  form.grid input, form.grid select {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .btn {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #8888ff; }
+  .btn.green { background: var(--green); }
+  .btn.yellow { background: var(--yellow); color: #000; }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    border-radius: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 12px;
+  }
+  table th, table td {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  table th {
+    background: var(--panel2);
+    color: var(--yellow);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .red { color: var(--red); font-weight: bold; }
+  .green { color: var(--green); font-weight: bold; }
+  .blue { color: var(--blue); font-weight: bold; }
+  .yellow { color: var(--yellow); font-weight: bold; }
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .spoiler {
+    background: var(--panel2);
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  .box {
+    background: var(--bg);
+    padding: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  .box code {
+    color: var(--green);
+    font-family: 'Consolas', monospace;
+    font-size: 13px;
+  }
+  .detail-panel {
+    background: var(--bg);
+    padding: 18px;
+    border-radius: 6px;
+    border: 2px solid var(--accent);
+    margin-top: 20px;
+  }
+  .detail-panel h3 {
+    margin-top: 0;
+    color: var(--accent);
+  }
+  .detail-panel table {
+    margin: 12px 0;
+  }
+  .detail-panel table td {
+    padding: 6px 10px;
+  }
+  footer {
+    padding: 18px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎡 Spaziometria L0 → L5 · Dashboard Completa</h1>
+  <div class="sub">🔴 critico/forte · 🟡 attenzione · 🟢 migliore · Tutte le sezioni visibili: scorri la pagina.</div>
+</header>
+
+<div class="legend">
+  <span>🔴 critico</span>
+  <span>🟡 attenzione</span>
+  <span>🟢 migliore</span>
+  <span>🔵 V.S. basso</span>
+</div>
+
+<div class="idbox">
+  <strong>ULTIMO ID UTILE: 10984</strong> · Estrazione del 24/12/2026 · ✅ Archivio recente
+</div>
+
+<div class="path">
+  📌 Percorso consigliato (schede in giallo): nella scheda <b>Analisi</b> premi 🔄 AVVIA ANALISI, poi guarda ⭐1 Multi-Livello, ⭐2 Suggerimenti, ⭐3 Consiglio Statistico e ⭐4 la sintesi. In fondo, le schede Algoritmica & Convergenze e Verdetto Finale.
+</div>
+
+<nav class="tabs">
+  <a href="#spoglio">🍀 Spoglio</a>
+  <a href="#condizione" class="active">🎯 Condizione migliore</a>
+  <a href="#analisi">🧭 Analisi</a>
+  <a href="#algoritmica">🔬 Algoritmica</a>
+  <a href="#frequenza">📊 Frequenza</a>
+  <a href="#spie">🔭 Spie</a>
+  <a href="#punteggio">⚖️ Punteggio interno</a>
+  <a href="#aspettabilita">📐 Aspettabilità</a>
+  <a href="#incrocio">🧩 Incrocio RA/RS</a>
+  <a href="#ambo">🌱 Ambo sorgente</a>
+  <a href="#vs">✍️ V.S. autore</a>
+  <a href="#verdetto">🏆 Verdetto</a>
+  <a href="#sintesi">🤖 Sintesi IA</a>
+  <a href="#ia">🧠 IA</a>
+</nav>
+
+<!-- SPOGLIO -->
+<section class="section" id="spoglio">
+  <h2>🍀 APRI / CHIUDI SPOGLIO · controlla numeri</h2>
+  <div class="spoiler">
+    Spoglio interattivo: seleziona i numeri da monitorare nelle prossime estrazioni.
+  </div>
+</section>
+
+<!-- CONDIZIONE MIGLIORE -->
+<section class="section" id="condizione">
+  <h2>🎯 Condizione migliore</h2>
+  <p>Ambo sorgente + Scarto + Punteggio interno + RA/RS in una sola tabella. Il calcolo richiede circa mezzo minuto.</p>
+
+  <form class="grid" onsubmit="event.preventDefault(); alert('Demo statica: in produzione calcola la condizione migliore.');">
+    <div>
+      <label>Data (gg/mm/aaaa) o ID, vuoto = ultima</label>
+      <input type="text" value="24/12/2026">
+    </div>
+    <div>
+      <label>Estrazioni da controllare (vuoto = tutte)</label>
+      <input type="text" placeholder="es. 10">
+    </div>
+  </form>
+  <div>
+    <button class="btn yellow">🎯 TROVA LA CONDIZIONE MIGLIORE</button>
+  </div>
+
+  <h3>🎯 Condizione migliore · 2026-12-24</h3>
+  <div class="box">
+    <strong class="green">PA · terna 22-36-58 · ambo sorgente 22-58 (2 criteri su 2)</strong>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Ruota</th><th>Ambo sorg.</th><th>Terna</th><th>Punti/2</th>
+        <th>Scarto✓</th><th>RA≥80%✓</th><th>Premin.</th><th>Tot.max</th>
+        <th>Scarto(val)</th><th>RA%</th><th>ΣRit</th><th>P.sing</th><th>P.glob</th>
+        <th>P.gioco</th><th>ΣSpaz</th><th>ΣTemp</th>
+        <th>Rep.A</th><th>Rep.B</th><th>Rep.C</th>
+        <th>Tot.A</th><th>Tot.B</th><th>Tot.C</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="green">1</td><td class="green">PA</td><td>22-58</td><td class="green">22-36-58</td><td>2</td><td>✅</td><td>✅</td><td>58</td><td>30</td><td>830</td><td>94</td><td>2604</td><td>65</td><td>31</td><td>2604</td><td>107</td><td>157</td><td>1-1-2</td><td>0-0-2</td><td>2-2-5</td><td>20</td><td>13</td><td>30</td></tr>
+      <tr><td>2</td><td>GE</td><td>87-89</td><td>10-87-89</td><td>2</td><td>✅</td><td>✅</td><td>89</td><td>25</td><td>811</td><td>103</td><td>1066</td><td>40</td><td>35</td><td>1066</td><td>105</td><td>163</td><td>0-0-5</td><td>1-1-5</td><td>1-1-5</td><td>17</td><td>23</td><td>25</td></tr>
+      <tr><td>3</td><td>NA</td><td>59-61</td><td>04-59-61</td><td>2</td><td>✅</td><td>✅</td><td>59</td><td>28</td><td>807</td><td>87</td><td>1772</td><td>27</td><td>35</td><td>1772</td><td>118</td><td>159</td><td>0-0-3</td><td>1-3-6</td><td>1-2-4</td><td>19</td><td>28</td><td>25</td></tr>
+      <tr><td>4</td><td>CA</td><td>35-73</td><td>35-73-82</td><td>2</td><td>✅</td><td>✅</td><td>73</td><td>29</td><td>795</td><td>82</td><td>2296</td><td>25</td><td>29</td><td>2296</td><td>122</td><td>162</td><td>1-2-2</td><td>1-1-6</td><td>0-0-2</td><td>27</td><td>29</td><td>12</td></tr>
+      <tr><td>5</td><td>TO</td><td>11-42</td><td>11-37-42</td><td>2</td><td>✅</td><td>✅</td><td>11</td><td>38</td><td>789</td><td>184</td><td>1947</td><td>56</td><td>36</td><td>1947</td><td>118</td><td>167</td><td>2-5-7</td><td>0-0-2</td><td>2-2-3</td><td>38</td><td>15</td><td>28</td></tr>
+      <tr><td>6</td><td>VE</td><td>67-88</td><td>08-67-88</td><td>2</td><td>✅</td><td>✅</td><td>67</td><td>35</td><td>782</td><td>182</td><td>1943</td><td>78</td><td>33</td><td>1943</td><td>115</td><td>172</td><td>0-0-2</td><td>2-3-4</td><td>1-1-6</td><td>12</td><td>35</td><td>27</td></tr>
+      <tr><td>7</td><td>BA</td><td>68-85</td><td>68-80-85</td><td>2</td><td>✅</td><td>✅</td><td>68</td><td>33</td><td>777</td><td>87</td><td>1381</td><td>53</td><td>27</td><td>1381</td><td>103</td><td>164</td><td>1-2-6</td><td>0-0-2</td><td>3-3-3</td><td>33</td><td>11</td><td>29</td></tr>
+      <tr><td>8</td><td>MI</td><td>60-78</td><td>60-74-78</td><td>2</td><td>✅</td><td>✅</td><td>78</td><td>24</td><td>768</td><td>126</td><td>2914</td><td>16</td><td>29</td><td>2914</td><td>104</td><td>167</td><td>1-1-3</td><td>0-1-3</td><td>1-1-3</td><td>23</td><td>19</td><td>24</td></tr>
+      <tr><td>9</td><td>RO</td><td>09-77</td><td>09-33-77</td><td>1</td><td>✅</td><td>—</td><td>77</td><td>26</td><td>804</td><td>74</td><td>1002</td><td>34</td><td>30</td><td>1002</td><td>113</td><td>157</td><td>1-2-5</td><td>0-0-1</td><td>1-2-4</td><td>25</td><td>13</td><td>26</td></tr>
+      <tr><td>10</td><td>FI</td><td>28-78</td><td>16-28-78</td><td>1</td><td>✅</td><td>—</td><td>28</td><td>36</td><td>799</td><td>26</td><td>668</td><td>21</td><td>42</td><td>668</td><td>100</td><td>165</td><td>0-1-3</td><td>2-3-8</td><td>2-2-5</td><td>13</td><td>36</td><td>29</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="detail-panel">
+    <h3>🎯 Dettaglio migliore: PA · terna 22-36-58</h3>
+    <p><b>Ambo sorgente:</b> 22-58 &nbsp;|&nbsp; <b>Preminente:</b> 58 (totalizz. 30) &nbsp;|&nbsp; <b>Punti:</b> 2/2</p>
+    <table>
+      <tr><td><b>Componente</b></td><td><b>Valore</b></td></tr>
+      <tr><td>Ritardi ambi</td><td>1434-0-1170 (Σ=2604)</td></tr>
+      <tr><td>Peso singoli</td><td>65</td></tr>
+      <tr><td>Peso globale</td><td>31</td></tr>
+      <tr><td>Peso gioco</td><td>2604</td></tr>
+      <tr><td>Σ Spaziali</td><td>107</td></tr>
+      <tr><td>Σ Temporali</td><td>157</td></tr>
+      <tr><td>Ripetizioni A</td><td>1-1-2</td></tr>
+      <tr><td>Ripetizioni B</td><td>0-0-2</td></tr>
+      <tr><td>Ripetizioni C</td><td>2-2-5</td></tr>
+      <tr><td>Totalizzazioni A</td><td>20</td></tr>
+      <tr><td>Totalizzazioni B</td><td>13</td></tr>
+      <tr><td>Totalizzazioni C</td><td>30</td></tr>
+    </table>
+    <p class="note">Scarto: tra le 10 migliori delle 88 terne dell'ambo. RA/RS: il terzo numero forma un ambo arrivato almeno all'80% del record. Preminente: corpo con max totalizzazioni (ambata da giocare). «Migliore» = più criteri soddisfatti, non più probabilità di uscita.</p>
+  </div>
+</section>
+
+<!-- ANALISI -->
+<section class="section" id="analisi">
+  <h2>🧭 Analisi (tutte le sezioni)</h2>
+  <div class="spoiler">
+    Sezione dedicata all'analisi multi-livello: suggerimenti, consiglio statistico e sintesi operativa.
+  </div>
+</section>
+
+<!-- ALGORITMICA -->
+<section class="section" id="algoritmica">
+  <h2>🔬 Algoritmica & Convergenze</h2>
+  <div class="spoiler">
+    Sezione dedicata alle convergenze algoritmiche tra ruote, cicli e pattern ricorrenti.
+  </div>
+</section>
+
+<!-- FREQUENZA -->
+<section class="section" id="frequenza">
+  <h2>📊 Frequenza per posizione</h2>
+  <div class="spoiler">
+    Analisi della frequenza dei numeri nelle 5 posizioni estrattive.
+  </div>
+</section>
+
+<!-- SPIE -->
+<section class="section" id="spie">
+  <h2>🔭 Spie (numero → numero successivo)</h2>
+  <div class="spoiler">
+    Catene di transizione: dato un numero estratto, qual è il più probabile successivo.
+  </div>
+</section>
+
+<!-- PUNTEGGIO INTERNO -->
+<section class="section" id="punteggio">
+  <h2>⚖️ Punteggio interno (Pesi e Valutazione)</h2>
+  <div class="box">
+    <strong>Formula additiva (coefficienti calibrati):</strong><br>
+    <code>V.S. = -0.7853·Fis - 41.1045·Tut - 2.3929·ΣS + 11.0569·ΣT + 3209.94</code>
+    <p class="note">R² ≈ 0.75 su 12 tuple reali · Ranking relativo affidabile</p>
+  </div>
+</section>
+
+<!-- ASPETTABILITÀ -->
+<section class="section" id="aspettabilita">
+  <h2>📐 Aspettabilità</h2>
+  <div class="spoiler">
+    Valore atteso statistico dei numeri in gioco.
+  </div>
+</section>
+
+<!-- INCROCIO -->
+<section class="section" id="incrocio">
+  <h2>🧩 Incrocio RA/RS</h2>
+  <div class="spoiler">
+    Incrocio tra Ritardo Attuale e Ritardo Storico per identificare i numeri in fase di rientro.
+  </div>
+</section>
+
+<!-- AMBO SORGENTE -->
+<section class="section" id="ambo">
+  <h2>🌱 Ambo sorgente</h2>
+  <div class="spoiler">
+    Selezione dell'ambo sorgente dalla cinquina estratta e generazione delle 88 terne.
+  </div>
+</section>
+
+<!-- V.S. AUTORE -->
+<section class="section" id="vs">
+  <h2>✍️ V.S. dell'autore</h2>
+  <div class="spoiler">
+    Valutazione Statistica dell'autore (As-universo) per confronto con il punteggio interno.
+  </div>
+</section>
+
+<!-- VERDETTO -->
+<section class="section" id="verdetto">
+  <h2>🏆 Verdetto Finale</h2>
+  <div class="box">
+    <strong class="green">Ruota consigliata: PA</strong><br>
+    <strong>Ambo sorgente:</strong> 22-58<br>
+    <strong>Terna:</strong> 22-36-58<br>
+    <strong>Preminente:</strong> 58 (totalizz. 30)<br>
+    <strong>Punti:</strong> 2/2 criteri soddisfatti<br>
+    <strong>Scarto:</strong> 830 · <strong>RA%:</strong> 94
+  </div>
+</section>
+
+<!-- SINTESI IA -->
+<section class="section" id="sintesi">
+  <h2>🤖 Sintesi IA</h2>
+  <div class="spoiler">
+    Sintesi automatica dei segnali forti, deboli e delle raccomandazioni operative.
+  </div>
+</section>
+
+<!-- IA -->
+<section class="section" id="ia">
+  <h2>🧠 IA — tutte le fasi</h2>
+  <div class="spoiler">
+    Dettaglio completo delle fasi di analisi IA: multi-livello, suggerimenti, consiglio statistico.
+  </div>
+</section>
+
+<footer>
+  🎡 Spaziometria L0 → L5 · Dashboard Demo · Generata il 25/12/2026<br>
+  <span class="note">I colori indicano terne da osservare, non una maggiore probabilità di uscita.</span>
+</footer>
+
+<script>
+  document.querySelectorAll('nav.tabs a').forEach(a => {
+    a.addEventListener('click', e => {
+      document.querySelectorAll('nav.tabs a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

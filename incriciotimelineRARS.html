@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎡 Spaziometria L0 → L5 · Incrocio RA/RS</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #15151f;
+    --panel2: #1e1e2e;
+    --panel3: #26263a;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #8a8aa0;
+    --accent: #6c6cff;
+    --red: #e04040;
+    --red-bg: rgba(224, 64, 64, 0.15);
+    --yellow: #f0c040;
+    --yellow-bg: rgba(240, 192, 64, 0.12);
+    --green: #40c070;
+    --green-bg: rgba(64, 192, 112, 0.15);
+    --blue: #4090ff;
+    --blue-bg: rgba(64, 144, 255, 0.15);
+    --purple: #b060ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(90deg, #1a1a3a, #2a1a3a);
+    padding: 20px 24px;
+    border-bottom: 2px solid var(--accent);
+  }
+  header h1 { margin: 0; font-size: 24px; color: #fff; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .legend {
+    padding: 12px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .legend span { margin-right: 16px; }
+  .idbox {
+    background: var(--panel2);
+    padding: 14px 24px;
+    border-left: 4px solid var(--green);
+    margin: 18px 24px;
+    border-radius: 4px;
+  }
+  .idbox strong { color: var(--green); }
+  .path {
+    background: var(--yellow);
+    color: #000;
+    padding: 12px 24px;
+    margin: 18px 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav.tabs a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  nav.tabs a:hover { background: var(--accent); color: #fff; }
+  nav.tabs a.active { background: var(--accent); color: #fff; }
+  .section {
+    margin: 22px 24px;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .section h2 {
+    margin-top: 0;
+    color: var(--accent);
+    font-size: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .section h3 {
+    color: var(--yellow);
+    font-size: 16px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+  }
+  .section h4 {
+    color: var(--text);
+    font-size: 14px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  form.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  form.grid label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  form.grid input, form.grid select {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .btn {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    margin-right: 8px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #8888ff; }
+  .btn.green { background: var(--green); }
+  .btn.yellow { background: var(--yellow); color: #000; }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 12px;
+  }
+  table th, table td {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  table th {
+    background: var(--panel2);
+    color: var(--yellow);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  
+  /* Colori semantici */
+  .red { color: var(--red); font-weight: bold; }
+  .green { color: var(--green); font-weight: bold; }
+  .blue { color: var(--blue); font-weight: bold; }
+  .yellow { color: var(--yellow); font-weight: bold; }
+  .purple { color: var(--purple); font-weight: bold; }
+  
+  /* Righe evidenziate */
+  .row-red { background: var(--red-bg) !important; }
+  .row-red td { border-left: 3px solid var(--red); }
+  .row-green { background: var(--green-bg) !important; }
+  .row-green td { border-left: 3px solid var(--green); }
+  .row-blue { background: var(--blue-bg) !important; }
+  .row-blue td { border-left: 3px solid var(--blue); }
+  .row-yellow { background: var(--yellow-bg) !important; }
+  .row-yellow td { border-left: 3px solid var(--yellow); }
+  
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    margin: 1px;
+  }
+  .badge.red { background: var(--red); color: #fff; }
+  .badge.green { background: var(--green); color: #fff; }
+  .badge.blue { background: var(--blue); color: #fff; }
+  .badge.yellow { background: var(--yellow); color: #000; }
+  .badge.purple { background: var(--purple); color: #fff; }
+  .badge.gray { background: #555; color: #fff; }
+  
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .spoiler {
+    background: var(--panel2);
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  .box {
+    background: var(--bg);
+    padding: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  .box code {
+    color: var(--green);
+    font-family: 'Consolas', monospace;
+    font-size: 13px;
+  }
+  .highlight-box {
+    background: linear-gradient(135deg, var(--panel2), var(--panel3));
+    padding: 16px;
+    border-radius: 6px;
+    border: 2px solid var(--accent);
+    margin: 16px 0;
+  }
+  .highlight-box h4 {
+    color: var(--accent);
+    margin-top: 0;
+  }
+  .legend-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    background: var(--panel2);
+    border-radius: 4px;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  .legend-colors div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-colors .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  footer {
+    padding: 18px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+  .method-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .method-tag.timeline { background: var(--blue); color: #fff; }
+  .method-tag.punteggio { background: var(--green); color: #fff; }
+  .method-tag.both { background: var(--purple); color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎡 Spaziometria L0 → L5 · Dashboard Completa</h1>
+  <div class="sub">🔴 critico/forte · 🟡 attenzione · 🟢 migliore · Tutte le sezioni visibili: scorri la pagina.</div>
+</header>
+
+<div class="legend">
+  <span>🔴 critico</span>
+  <span>🟡 attenzione</span>
+  <span>🟢 migliore</span>
+  <span>🔵 V.S. basso</span>
+</div>
+
+<div class="idbox">
+  <strong>ULTIMO ID UTILE: 10984</strong> · Estrazione del 24/12/2026 · ✅ Archivio recente
+</div>
+
+<div class="path">
+  📌 Percorso consigliato (schede in giallo): nella scheda <b>Analisi</b> premi 🔄 AVVIA ANALISI, poi guarda ⭐1 Multi-Livello, ⭐2 Suggerimenti, ⭐3 Consiglio Statistico e ⭐4 la sintesi. In fondo, le schede Algoritmica & Convergenze e Verdetto Finale.
+</div>
+
+<nav class="tabs">
+  <a href="#spoglio">🍀 Spoglio</a>
+  <a href="#condizione">🎯 Condizione migliore</a>
+  <a href="#analisi">🧭 Analisi</a>
+  <a href="#algoritmica">🔬 Algoritmica</a>
+  <a href="#frequenza">📊 Frequenza</a>
+  <a href="#spie">🔭 Spie</a>
+  <a href="#punteggio">⚖️ Punteggio interno</a>
+  <a href="#aspettabilita">📐 Aspettabilità</a>
+  <a href="#incrocio" class="active">🧩 Incrocio RA/RS</a>
+  <a href="#ambo">🌱 Ambo sorgente</a>
+  <a href="#vs">✍️ V.S. autore</a>
+  <a href="#verdetto">🏆 Verdetto</a>
+  <a href="#sintesi">🤖 Sintesi IA</a>
+  <a href="#ia">🧠 IA</a>
+</nav>
+
+<!-- SPOGLIO -->
+<section class="section" id="spoglio">
+  <h2>🍀 APRI / CHIUDI SPOGLIO · controlla numeri</h2>
+  <div class="spoiler">
+    Spoglio interattivo: seleziona i numeri da monitorare nelle prossime estrazioni.
+  </div>
+</section>
+
+<!-- CONDIZIONE MIGLIORE -->
+<section class="section" id="condizione">
+  <h2>🎯 Condizione migliore</h2>
+  <div class="spoiler">
+    Ambo sorgente + Scarto + Punteggio interno + RA/RS in una sola tabella.
+  </div>
+</section>
+
+<!-- ANALISI -->
+<section class="section" id="analisi">
+  <h2>🧭 Analisi (tutte le sezioni)</h2>
+  <div class="spoiler">
+    Sezione dedicata all'analisi multi-livello.
+  </div>
+</section>
+
+<!-- ALGORITMICA -->
+<section class="section" id="algoritmica">
+  <h2>🔬 Algoritmica & Convergenze</h2>
+  <div class="spoiler">
+    Convergenze algoritmiche tra ruote, cicli e pattern ricorrenti.
+  </div>
+</section>
+
+<!-- FREQUENZA -->
+<section class="section" id="frequenza">
+  <h2>📊 Frequenza per posizione</h2>
+  <div class="spoiler">
+    Analisi della frequenza dei numeri nelle 5 posizioni estrattive.
+  </div>
+</section>
+
+<!-- SPIE -->
+<section class="section" id="spie">
+  <h2>🔭 Spie (numero → numero successivo)</h2>
+  <div class="spoiler">
+    Catene di transizione: dato un numero estratto, qual è il più probabile successivo.
+  </div>
+</section>
+
+<!-- PUNTEGGIO INTERNO -->
+<section class="section" id="punteggio">
+  <h2>⚖️ Punteggio interno (Pesi e Valutazione)</h2>
+  <div class="box">
+    <strong>Formula additiva (coefficienti calibrati):</strong><br>
+    <code>V.S. = -0.7853·Fis - 41.1045·Tut - 2.3929·ΣS + 11.0569·ΣT + 3209.94</code>
+    <p class="note">R² ≈ 0.75 su 12 tuple reali · Ranking relativo affidabile</p>
+  </div>
+</section>
+
+<!-- ASPETTABILITÀ -->
+<section class="section" id="aspettabilita">
+  <h2>📐 Aspettabilità</h2>
+  <div class="spoiler">
+    Valore atteso statistico dei numeri in gioco.
+  </div>
+</section>
+
+<!-- INCROCIO RA/RS -->
+<section class="section" id="incrocio">
+  <h2>🧩 Incrocio RA/RS · Timeline + Punteggio interno · mese in corso</h2>
+  <p>Ambo = i due numeri insieme. Terna = almeno due dei tre. Il calcolo richiede circa un minuto.</p>
+
+  <form class="grid" onsubmit="event.preventDefault(); alert('Demo statica: in produzione calcola l\'incrocio.');">
+    <div>
+      <label>ID (vuoto = ultimo)</label>
+      <input type="text" value="10984">
+    </div>
+    <div>
+      <label>Mese</label>
+      <select><option>In corso</option><option>Tutti</option></select>
+    </div>
+    <div>
+      <label>Estrazioni da controllare (vuoto = tutte, minimo 450)</label>
+      <input type="text" placeholder="es. 450">
+    </div>
+  </form>
+  <div>
+    <button class="btn yellow">🧩 CALCOLA INCROCIO</button>
+  </div>
+
+  <div class="highlight-box">
+    <h4>📊 Dati fino all'ID 10984 del 2026-12-24 · mese: dicembre</h4>
+    <div class="legend-colors">
+      <div><span class="dot" style="background:var(--red)"></span> <span class="red">RA/RS più alto</span></div>
+      <div><span class="dot" style="background:var(--green)"></span> <span class="green">miglior statistica del mese</span></div>
+      <div><span class="dot" style="background:var(--blue)"></span> <span class="blue">ambo indicato da Timeline e Punteggio interno</span></div>
+    </div>
+    <p class="note">Terne scelte su tutto l'archivio; RA, RS e mese calcolati su tutto l'archivio.</p>
+  </div>
+
+  <h3>Confronto automatico Timeline ↔ Punteggio interno</h3>
+  <p class="note"><span class="blue">Blu:</span> un ambo è indicato da entrambi. Senza colore i metodi guardano cose diverse: nessuno dei due è sbagliato.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Ruota</th><th>Terna Timeline</th><th>Suo posto P.I.</th>
+        <th>Prima terna P.I.</th><th>Ambi in comune</th><th>Esito</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>BA</td><td>05-32-82</td><td>113249</td><td>04-10-13</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr><td>CA</td><td>37-41-82</td><td>4757</td><td>09-11-65</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr><td>FI</td><td>26-47-88</td><td>43626</td><td>24-38-66</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr><td>GE</td><td>14-31-35</td><td>60537</td><td>16-21-27</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr class="row-blue"><td>MI</td><td>42-55-74</td><td>112</td><td>06-55-65</td><td class="blue">42-55, 55-65</td><td><span class="badge blue">ambo in comune</span></td></tr>
+      <tr><td>NA</td><td>03-21-40</td><td>996</td><td>40-77-79</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr><td>PA</td><td>45-52-83</td><td>8403</td><td>13-32-52</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr><td>RO</td><td>33-46-88</td><td>68680</td><td>43-73-83</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+      <tr class="row-blue"><td>TO</td><td>03-37-77</td><td>10600</td><td>03-50-77</td><td class="blue">03-77</td><td><span class="badge blue">ambo in comune</span></td></tr>
+      <tr><td>VE</td><td>20-31-73</td><td>112596</td><td>20-24-57</td><td>—</td><td><span class="badge gray">metodi diversi</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>🏆 Selezioni con RA/RS più alto</h3>
+  <div class="box">
+    <strong class="red">Ambo:</strong> 37-77 su TO (RA 2344, RS storico 2344, record precedente 1278, <span class="red">183.4%</span>)<br>
+    <strong class="red">Terna:</strong> 12-37-82 su CA (RA 1248, RS storico 1248, record precedente 840, <span class="red">148.6%</span>)
+  </div>
+
+  <h3>📋 Tabella incrocio finale</h3>
+  <p class="note">Metodo: <span class="method-tag timeline">Timeline</span> <span class="method-tag punteggio">Punteggio interno</span> <span class="method-tag both">Entrambi</span></p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Metodo</th><th>Ruota</th><th>Tipo</th><th>Numeri</th>
+        <th>RA</th><th>RS storico</th><th>Record prec.</th>
+        <th>RA/record prec. %</th><th>Mese: s/e</th><th>Mese %</th>
+        <th>Anni con sortita %</th><th>Scarto z</th>
+        <th>Migliore altra ruota</th><th>RA/RS % lì</th><th>Mese % lì</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>TO</td><td>Ambo</td><td class="red">37-77</td><td>2344</td><td>2344</td><td>1278</td><td class="red">183.4 · record superato</td><td>2/952</td><td>0.21</td><td>1</td><td>-0.24</td><td>NA</td><td>140.2</td><td>0.74</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>GE</td><td>Ambo</td><td class="red">16-54</td><td>1833</td><td>1833</td><td>1021</td><td class="red">179.5 · record superato</td><td>1/643</td><td>0.16</td><td>1</td><td>-0.48</td><td>VE</td><td>156.1</td><td>0.42</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>CA</td><td>Ambo</td><td class="red">62-65</td><td>1504</td><td>1504</td><td>922</td><td class="red">163.1 · record superato</td><td>0/634</td><td>0.00</td><td>0</td><td>-1.26</td><td>PA</td><td>32.5</td><td>0.11</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>CA</td><td>Terna</td><td class="red">12-37-82</td><td>1248</td><td>1248</td><td>840</td><td class="red">148.6 · record superato</td><td>2/634</td><td>0.32</td><td>2</td><td>-1.23</td><td>BA</td><td>29.6</td><td>0.53</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>NA</td><td>Ambo</td><td class="red">03-86</td><td>1377</td><td>1377</td><td>955</td><td class="red">144.2 · record superato</td><td>4/952</td><td>0.42</td><td>2</td><td>+1.05</td><td>MI</td><td>128.8</td><td>0.53</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>VE</td><td>Ambo</td><td class="red">08-31</td><td>1446</td><td>1446</td><td>1052</td><td class="red">137.5 · record superato</td><td>6/952</td><td>0.63</td><td>4</td><td>+2.35</td><td>FI</td><td>210.0</td><td>0.63</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>RO</td><td>Ambo</td><td class="red">43-83</td><td>1332</td><td>1332</td><td>1056</td><td class="red">126.1 · record superato</td><td>1/952</td><td>0.11</td><td>1</td><td>-0.89</td><td>TO</td><td>80.2</td><td>0.21</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>CA</td><td>Ambo</td><td class="red">12-37</td><td>1650</td><td>1650</td><td>1405</td><td class="red">117.4 · record superato</td><td>0/634</td><td>0.00</td><td>0</td><td>-1.26</td><td>TO</td><td>129.8</td><td>0.32</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>MI</td><td>Ambo</td><td class="red">65-74</td><td>1631</td><td>1631</td><td>1395</td><td class="red">116.9 · record superato</td><td>5/952</td><td>0.53</td><td>3</td><td>+1.70</td><td>NA</td><td>80.1</td><td>0.53</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>NA</td><td>Terna</td><td class="red">03-40-88</td><td>547</td><td>547</td><td>514</td><td class="red">106.4 · record superato</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>TO</td><td>109.4</td><td>0.74</td></tr>
+      <tr class="row-blue"><td><span class="method-tag both">Entrambi</span></td><td>MI</td><td>Ambo</td><td class="blue">42-55</td><td>1299</td><td>1626</td><td>1626</td><td>79.9</td><td>1/952</td><td>0.11</td><td>1</td><td>-0.89</td><td>VE</td><td>93.1</td><td>0.53</td></tr>
+      <tr class="row-blue"><td><span class="method-tag both">Entrambi</span></td><td>MI</td><td>Ambo</td><td class="blue">55-65</td><td>792</td><td>1098</td><td>1098</td><td>72.1</td><td>3/952</td><td>0.32</td><td>2</td><td>+0.40</td><td>NA</td><td>82.1</td><td>0.21</td></tr>
+      <tr class="row-blue"><td><span class="method-tag both">Entrambi</span></td><td>TO</td><td>Ambo</td><td class="blue">03-77</td><td>4</td><td>1833</td><td>1833</td><td>0.2</td><td>2/952</td><td>0.21</td><td>1</td><td>-0.24</td><td>PA</td><td>109.3</td><td>0.42</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>📊 Tabella Timeline</h3>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Metodo</th><th>Ruota</th><th>Tipo</th><th>Numeri</th>
+        <th>RA</th><th>RS storico</th><th>Record prec.</th>
+        <th>RA/record prec. %</th><th>Mese: s/e</th><th>Mese %</th>
+        <th>Anni con sortita %</th><th>Scarto z</th>
+        <th>Migliore altra ruota</th><th>RA/RS % lì</th><th>Mese % lì</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>BA</td><td>Terna</td><td>05-32-82</td><td>345</td><td>503</td><td>503</td><td>68.6</td><td>10/939</td><td>1.06</td><td>7</td><td>+1.20</td><td>CA</td><td>40.2</td><td>1.58</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>BA</td><td>Ambo</td><td>05-82</td><td>778</td><td>1076</td><td>1076</td><td>72.3</td><td>1/939</td><td>0.11</td><td>1</td><td>-0.88</td><td>CA</td><td>85.6</td><td>0.32</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>CA</td><td>Terna</td><td class="red">12-37-82</td><td>1248</td><td>1248</td><td>840</td><td class="red">148.6 · record superato</td><td>2/634</td><td>0.32</td><td>2</td><td>-1.23</td><td>BA</td><td>29.6</td><td>0.53</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>CA</td><td>Ambo</td><td class="red">12-37</td><td>1650</td><td>1650</td><td>1405</td><td class="red">117.4 · record superato</td><td>0/634</td><td>0.00</td><td>0</td><td>-1.26</td><td>TO</td><td>129.8</td><td>0.32</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>FI</td><td>Terna</td><td>16-26-88</td><td>270</td><td>542</td><td>542</td><td>49.8</td><td>8/952</td><td>0.84</td><td>5</td><td>+0.39</td><td>TO</td><td>74.0</td><td>0.63</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>FI</td><td>Ambo</td><td>16-26</td><td>985</td><td>1354</td><td>1354</td><td>72.7</td><td>0/952</td><td>0.00</td><td>0</td><td>-1.54</td><td>TO</td><td>156.4</td><td>0.11</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>GE</td><td>Terna</td><td>14-21-35</td><td>165</td><td>404</td><td>404</td><td>40.8</td><td>5/643</td><td>0.78</td><td>6</td><td>+0.14</td><td>FI</td><td>50.9</td><td>0.74</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>GE</td><td>Ambo</td><td>14-35</td><td>450</td><td>1545</td><td>1545</td><td>29.1</td><td>0/643</td><td>0.00</td><td>0</td><td>-1.27</td><td>BA</td><td>60.0</td><td>0.00</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>MI</td><td>Terna</td><td>55-65-74</td><td>462</td><td>505</td><td>505</td><td>91.5</td><td>9/952</td><td>0.95</td><td>6</td><td>+0.77</td><td>NA</td><td>147.2</td><td>1.05</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>MI</td><td>Ambo</td><td class="red">65-74</td><td>1631</td><td>1631</td><td>1395</td><td class="red">116.9 · record superato</td><td>5/952</td><td>0.53</td><td>3</td><td>+1.70</td><td>NA</td><td>80.1</td><td>0.53</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>NA</td><td>Terna</td><td class="red">03-40-88</td><td>547</td><td>547</td><td>514</td><td class="red">106.4 · record superato</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>TO</td><td>109.4</td><td>0.74</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>NA</td><td>Ambo</td><td>03-86</td><td>1377</td><td>1377</td><td>955</td><td class="red">144.2 · record superato</td><td>4/952</td><td>0.42</td><td>2</td><td>+1.05</td><td>MI</td><td>128.8</td><td>0.53</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>PA</td><td>Terna</td><td>36-46-52</td><td>84</td><td>658</td><td>658</td><td>12.8</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>RO</td><td>44.9</td><td>0.42</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>PA</td><td>Ambo</td><td>45-83</td><td>703</td><td>1382</td><td>1382</td><td>50.9</td><td>3/952</td><td>0.32</td><td>2</td><td>+0.40</td><td>RO</td><td>113.6</td><td>0.42</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>RO</td><td>Terna</td><td>18-73-88</td><td>251</td><td>351</td><td>351</td><td>71.5</td><td>6/952</td><td>0.63</td><td>4</td><td>-0.37</td><td>MI</td><td>65.0</td><td>0.42</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>RO</td><td>Ambo</td><td>18-73</td><td>1170</td><td>1375</td><td>1375</td><td>85.1</td><td>2/952</td><td>0.21</td><td>1</td><td>-0.24</td><td>MI</td><td>58.8</td><td>0.21</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>TO</td><td>Terna</td><td>03-25-86</td><td>322</td><td>807</td><td>807</td><td>39.9</td><td>7/952</td><td>0.74</td><td>4</td><td>+0.01</td><td>NA</td><td>62.2</td><td>0.63</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>TO</td><td>Ambo</td><td class="red">37-77</td><td>2344</td><td>2344</td><td>1278</td><td class="red">183.4 · record superato</td><td>2/952</td><td>0.21</td><td>1</td><td>-0.24</td><td>NA</td><td>140.2</td><td>0.74</td></tr>
+      <tr><td><span class="method-tag timeline">Timeline</span></td><td>VE</td><td>Terna</td><td>08-20-31</td><td>299</td><td>412</td><td>412</td><td>72.6</td><td>11/952</td><td>1.16</td><td>7</td><td>+1.53</td><td>GE</td><td>65.9</td><td>1.24</td></tr>
+      <tr class="row-red"><td><span class="method-tag timeline">Timeline</span></td><td>VE</td><td>Ambo</td><td class="red">08-31</td><td>1446</td><td>1446</td><td>1052</td><td class="red">137.5 · record superato</td><td>6/952</td><td>0.63</td><td>4</td><td>+2.35</td><td>FI</td><td>210.0</td><td>0.63</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>📊 Tabella Punteggio interno · Valutazione statistica</h3>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Metodo</th><th>Ruota</th><th>Tipo</th><th>Numeri</th>
+        <th>RA</th><th>RS storico</th><th>Record prec.</th>
+        <th>RA/record prec. %</th><th>Mese: s/e</th><th>Mese %</th>
+        <th>Anni con sortita %</th><th>Scarto z</th>
+        <th>Migliore altra ruota</th><th>RA/RS % lì</th><th>Mese % lì</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>BA</td><td>Terna</td><td>04-13-84</td><td>203</td><td>557</td><td>557</td><td>36.4</td><td>6/939</td><td>0.64</td><td>4</td><td>-0.33</td><td>MI</td><td>62.1</td><td>0.74</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>BA</td><td>Ambo</td><td>04-10</td><td>643</td><td>1314</td><td>1314</td><td>48.9</td><td>1/939</td><td>0.11</td><td>1</td><td>-0.88</td><td>GE</td><td>54.1</td><td>0.16</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>CA</td><td>Terna</td><td>09-11-65</td><td>4</td><td>525</td><td>525</td><td>0.8</td><td>4/634</td><td>0.63</td><td>5</td><td>-0.30</td><td>MI</td><td>46.6</td><td>0.42</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>CA</td><td>Ambo</td><td class="red">62-65</td><td>1504</td><td>1504</td><td>922</td><td class="red">163.1 · record superato</td><td>0/634</td><td>0.00</td><td>0</td><td>-1.26</td><td>PA</td><td>32.5</td><td>0.11</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>FI</td><td>Terna</td><td>24-38-83</td><td>161</td><td>684</td><td>684</td><td>23.5</td><td>7/952</td><td>0.74</td><td>4</td><td>+0.01</td><td>RO</td><td>95.2</td><td>0.74</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>FI</td><td>Ambo</td><td>24-83</td><td>1283</td><td>1690</td><td>1690</td><td>75.9</td><td>3/952</td><td>0.32</td><td>2</td><td>+0.40</td><td>CA</td><td>83.3</td><td>0.32</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>GE</td><td>Terna</td><td>16-21-54</td><td>621</td><td>694</td><td>694</td><td>89.5</td><td>6/643</td><td>0.93</td><td>7</td><td>+0.60</td><td>VE</td><td>73.7</td><td>0.63</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>GE</td><td>Ambo</td><td class="red">16-54</td><td>1833</td><td>1833</td><td>1021</td><td class="red">179.5 · record superato</td><td>1/643</td><td>0.16</td><td>1</td><td>-0.48</td><td>VE</td><td>156.1</td><td>0.42</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>MI</td><td>Terna</td><td>42-55-89</td><td>170</td><td>643</td><td>643</td><td>26.4</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>NA</td><td>71.5</td><td>0.74</td></tr>
+      <tr class="row-blue"><td><span class="method-tag both">Entrambi</span></td><td>MI</td><td>Ambo</td><td class="blue">42-55</td><td>1299</td><td>1626</td><td>1626</td><td>79.9</td><td>1/952</td><td>0.11</td><td>1</td><td>-0.89</td><td>VE</td><td>93.1</td><td>0.53</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>NA</td><td>Terna</td><td>24-40-77</td><td>424</td><td>567</td><td>567</td><td>74.8</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>MI</td><td>46.1</td><td>1.05</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>NA</td><td>Ambo</td><td>40-77</td><td>1093</td><td>1122</td><td>1122</td><td>97.4</td><td>1/952</td><td>0.11</td><td>1</td><td>-0.89</td><td>PA</td><td>51.0</td><td>0.21</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>PA</td><td>Terna</td><td>13-32-52</td><td>413</td><td>755</td><td>755</td><td>54.7</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>BA</td><td>54.9</td><td>0.85</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>PA</td><td>Ambo</td><td>22-32</td><td>960</td><td>1484</td><td>1484</td><td>64.7</td><td>0/952</td><td>0.00</td><td>0</td><td>-1.54</td><td>MI</td><td>56.0</td><td>0.42</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>RO</td><td>Terna</td><td>43-73-83</td><td>260</td><td>696</td><td>696</td><td>37.4</td><td>9/952</td><td>0.95</td><td>6</td><td>+0.77</td><td>MI</td><td>95.6</td><td>0.74</td></tr>
+      <tr class="row-red"><td><span class="method-tag punteggio">P.I.</span></td><td>RO</td><td>Ambo</td><td class="red">43-83</td><td>1332</td><td>1332</td><td>1056</td><td class="red">126.1 · record superato</td><td>1/952</td><td>0.11</td><td>1</td><td>-0.89</td><td>TO</td><td>80.2</td><td>0.21</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>TO</td><td>Terna</td><td>03-50-77</td><td>4</td><td>543</td><td>543</td><td>0.7</td><td>5/952</td><td>0.53</td><td>3</td><td>-0.75</td><td>BA</td><td>40.0</td><td>0.32</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>TO</td><td>Ambo</td><td>30-77</td><td>1062</td><td>1172</td><td>1172</td><td>90.6</td><td>2/952</td><td>0.21</td><td>1</td><td>-0.24</td><td>VE</td><td>119.6</td><td>0.11</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>VE</td><td>Terna</td><td>20-57-82</td><td>11</td><td>479</td><td>479</td><td>2.3</td><td>7/952</td><td>0.74</td><td>4</td><td>+0.01</td><td>BA</td><td>88.5</td><td>0.53</td></tr>
+      <tr><td><span class="method-tag punteggio">P.I.</span></td><td>VE</td><td>Ambo</td><td>20-24</td><td>410</td><td>1572</td><td>1572</td><td>26.1</td><td>3/952</td><td>0.32</td><td>2</td><td>+0.40</td><td>PA</td><td>52.3</td><td>0.32</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box" style="margin-top: 20px; border-left: 4px solid var(--yellow);">
+    <strong class="yellow">⚠️ Note importanti:</strong>
+    <ul style="margin: 10px 0 0 20px; font-size: 12px; color: var(--muted);">
+      <li><b>RS storico</b> non è mai inferiore a RA: se RA supera il record precedente (oltre 100%), il record è quello attuale.</li>
+      <li><b>RA/RS e percentuali del mese</b> descrivono il passato: non aumentano la probabilità della prossima estrazione.</li>
+      <li>Uno <b>scarto z</b> tra -2 e +2 è normale; con molte selezioni confrontate qualche valore oltre 2 capita per caso.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- AMBO SORGENTE -->
+<section class="section" id="ambo">
+  <h2>🌱 Ambo sorgente</h2>
+  <div class="spoiler">
+    Selezione dell'ambo sorgente dalla cinquina estratta e generazione delle 88 terne.
+  </div>
+</section>
+
+<!-- V.S. AUTORE -->
+<section class="section" id="vs">
+  <h2>✍️ V.S. dell'autore</h2>
+  <div class="spoiler">
+    Valutazione Statistica dell'autore (As-universo) per confronto con il punteggio interno.
+  </div>
+</section>
+
+<!-- VERDETTO -->
+<section class="section" id="verdetto">
+  <h2>🏆 Verdetto Finale</h2>
+  <div class="box">
+    <strong class="green">Ruota consigliata: PA</strong><br>
+    <strong>Ambo sorgente:</strong> 22-58<br>
+    <strong>Terna:</strong> 22-36-58<br>
+    <strong>Preminente:</strong> 58 (totalizz. 30)<br>
+    <strong>Punti:</strong> 2/2 criteri soddisfatti<br>
+    <strong>Scarto:</strong> 830 · <strong>RA%:</strong> 94
+  </div>
+</section>
+
+<!-- SINTESI IA -->
+<section class="section" id="sintesi">
+  <h2>🤖 Sintesi IA</h2>
+  <div class="spoiler">
+    Sintesi automatica dei segnali forti, deboli e delle raccomandazioni operative.
+  </div>
+</section>
+
+<!-- IA -->
+<section class="section" id="ia">
+  <h2>🧠 IA — tutte le fasi</h2>
+  <div class="spoiler">
+    Dettaglio completo delle fasi di analisi IA: multi-livello, suggerimenti, consiglio statistico.
+  </div>
+</section>
+
+<footer>
+  🎡 Spaziometria L0 → L5 · Dashboard Demo · Generata il 25/12/2026<br>
+  <span class="note">I colori indicano terne da osservare, non una maggiore probabilità di uscita.</span>
+</footer>
+
+<script>
+  document.querySelectorAll('nav.tabs a').forEach(a => {
+    a.addEventListener('click', e => {
+      document.querySelectorAll('nav.tabs a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
